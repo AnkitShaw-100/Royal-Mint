@@ -26,7 +26,7 @@ function ClerkGate({ children }) {
 
   if (!isSignedIn) {
     return (
-      <div className="mx-auto mt-20 max-w-md rounded-3xl border border-border bg-surface/60 p-10 text-center">
+      <div className="mx-4 mt-16 max-w-md rounded-3xl border border-border bg-surface/60 p-6 text-center sm:mx-auto sm:mt-20 sm:p-10">
         <h2 className="font-display text-2xl font-bold">Sign in required</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           You need an account to access your Royal Mint dashboard.
@@ -46,7 +46,7 @@ function ClerkGate({ children }) {
 
 function ClerkSetupNotice() {
   return (
-    <div className="mx-auto mt-20 max-w-xl rounded-3xl border border-border bg-surface/60 p-10">
+    <div className="mx-4 mt-16 max-w-xl rounded-3xl border border-border bg-surface/60 p-6 sm:mx-auto sm:mt-20 sm:p-10">
       <div className="inline-flex rounded-full bg-neon/10 px-3 py-1 text-xs font-semibold text-neon">
         Setup required
       </div>

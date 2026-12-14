@@ -1,19 +1,13 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import {
-  Sparkles,
-  LayoutDashboard,
-  Wallet,
-  ArrowLeftRight,
-  History,
-  User,
-} from "lucide-react";
+import { Sparkles, LayoutDashboard, Wallet, History, User } from "lucide-react";
+import { LuArrowLeftRight } from "react-icons/lu";
 import { UserButton } from "@clerk/clerk-react";
 import { isClerkConfigured } from "@/lib/clerk";
 
 const nav = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { to: "/accounts", label: "Accounts", icon: Wallet },
-  { to: "/transfer", label: "Transfer", icon: ArrowLeftRight },
+  { to: "/transfer", label: "Transfer", icon: LuArrowLeftRight },
   { to: "/history", label: "History", icon: History },
   { to: "/profile", label: "Profile", icon: User },
 ];
@@ -23,7 +17,7 @@ export function AppShell({ children }) {
 
   return (
     <div className="min-h-5/6">
-      <div className="mx-auto flex max-w-6xl gap-5 px-4 pt-8 pb-5">
+      <div className="mx-auto flex max-w-6xl gap-5 px-4 pb-24 pt-8 sm:px-6 md:pb-5">
         {/* Sidebar */}
         <aside className="sticky top-8 hidden h-[88vh] w-52 shrink-0 flex-col rounded-3xl border border-border bg-surface/60 p-3 md:flex">
           <Link to="/" className="mb-8 flex items-center gap-2 px-2 pt-2">
@@ -66,7 +60,7 @@ export function AppShell({ children }) {
           {children}
 
           {/* Mobile bottom nav */}
-          <nav className="fixed bottom-3 left-3 right-3 z-40 flex items-center justify-around rounded-full border border-border bg-background/90 p-1.5 backdrop-blur-xl md:hidden">
+          <nav className="fixed bottom-3 left-3 right-3 z-40 flex items-center justify-around rounded-full border border-border bg-background/90 p-2 backdrop-blur-xl md:hidden">
             {nav.map((n) => {
               const active = loc.pathname === n.to;
               const Icon = n.icon;
@@ -74,14 +68,14 @@ export function AppShell({ children }) {
                 <NavLink
                   key={n.to}
                   to={n.to}
-                  className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
+                  className={`flex h-11 w-11 items-center justify-center rounded-full transition ${
                     active
                       ? "bg-neon text-neon-foreground"
                       : "text-muted-foreground"
                   }`}
                   aria-label={n.label}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-5 w-5" />
                 </NavLink>
               );
             })}

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Sparkles, Menu, X } from "lucide-react";
+import { FiArrowRight } from "react-icons/fi";
 import { useState } from "react";
 import { isClerkConfigured } from "@/lib/clerk";
 import {
@@ -47,8 +48,9 @@ export function Navbar() {
               <>
                 <SignedOut>
                   <SignInButton mode="modal">
-                    <button className="hidden rounded-full bg-neon px-5 py-2 text-sm font-semibold text-neon-foreground transition hover:opacity-90 md:inline-flex">
-                      Sign Up →
+                    <button className="hidden items-center gap-1.5 rounded-full bg-neon px-5 py-2 text-sm font-semibold text-neon-foreground transition hover:opacity-90 md:inline-flex">
+                      Sign Up
+                      <FiArrowRight className="h-4 w-4" />
                     </button>
                   </SignInButton>
                 </SignedOut>
@@ -65,18 +67,20 @@ export function Navbar() {
             ) : (
               <Link
                 to="/dashboard"
-                className="hidden rounded-full bg-neon px-5 py-2 text-sm font-semibold text-neon-foreground transition hover:opacity-90 md:inline-flex"
+                className="hidden items-center gap-1.5 rounded-full bg-neon px-5 py-2 text-sm font-semibold text-neon-foreground transition hover:opacity-90 md:inline-flex"
               >
-                Sign Up →
+                Sign Up
+                <FiArrowRight className="h-4 w-4" />
               </Link>
             )}
 
             <button
-              className="rounded-full bg-surface p-2 md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface text-foreground md:hidden"
               onClick={() => setOpen(!open)}
               aria-label="Toggle menu"
+              aria-expanded={open}
             >
-              {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </nav>
@@ -89,13 +93,21 @@ export function Navbar() {
                   <a
                     href={l.to}
                     onClick={() => setOpen(false)}
-                    className="block rounded-2xl px-4 py-3 text-sm text-muted-foreground hover:bg-surface hover:text-foreground"
+                    className="flex min-h-[44px] items-center rounded-2xl px-4 py-3 text-sm text-muted-foreground hover:bg-surface hover:text-foreground"
                   >
                     {l.label}
                   </a>
                 </li>
               ))}
             </ul>
+            <Link
+              to="/dashboard"
+              onClick={() => setOpen(false)}
+              className="mt-2 flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl bg-neon px-4 py-3 text-sm font-semibold text-neon-foreground transition hover:opacity-90"
+            >
+              Open dashboard
+              <FiArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         )}
       </div>
