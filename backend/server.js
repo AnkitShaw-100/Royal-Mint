@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import mongoose from "mongoose";
 import connectDB from "./src/config/db.js";
 import userRouter from "./src/routes/user.routes.js";
 import accountRouter from "./src/routes/account.routes.js";
@@ -74,43 +75,34 @@ app.use((err, req, res, next) => {
 });
 
 // Connect to MongoDB
-let dbConnected = false;
 connectDB()
   .then(() => {
-    dbConnected = true;
     console.log("✓ MongoDB connection successful");
   })
   .catch((err) => {
     console.error("✗ MongoDB connection failed:", err.message);
-    // Don't throw - let the app start and queries will fail gracefully
+    // Don't throw - let the app start and queries will fail gracefully.
+    // Mongoose may auto-reconnect later; health is reported from the live
+    // connection state at request time (see isMongoConnected).
   });
+
+// Report the live connection state at request time so that later
+// (re)connects or drops are always reflected accurately.
+const isMongoConnected = () => mongoose.connection.readyState === 1;
 
 app.get("/", (req, res) => {
   res.json({
     status: "ok",
     message: "API running",
-    mongoConnected: dbConnected,
+    mongoConnected: isMongoConnected(),
   });
 });
 
 app.get("/health", (req, res) => {
   res.json({
     status: "ok",
-    mongoConnected: dbConnected,
+    mongoConnected: isMongoConnected(),
   });
-});
-
-// Handle preflight requests - use middleware form instead of app.options
-app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", req.headers.origin || "*");
-  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization, x-clerk-id");
-  res.header("Access-Control-Allow-Credentials", "true");
-  
-  if (req.method === "OPTIONS") {
-    return res.sendStatus(200);
-  }
-  next();
 });
 
 // Routes
@@ -133,7 +125,7 @@ app.use((err, req, res, next) => {
   }
 
   // Handle Mongoose timeout errors
-  if (err.name === "MongooseError" && err.message.includes("buffering timed out")) {
+  if (err?.name === "MongooseError" && err.message?.includes("buffering timed out")) {
     return res.status(503).json({
       status: "error",
       message: "Database connection timeout. Please try again.",

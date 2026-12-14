@@ -1,4 +1,4 @@
-// Clerk publishable key. Safe to keep in source — it's a public key.
+// Clerk publishable key. Safe to keep in source - it's a public key.
 // Set VITE_CLERK_PUBLISHABLE_KEY in .env to override.
 export const CLERK_PUBLISHABLE_KEY =
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ??

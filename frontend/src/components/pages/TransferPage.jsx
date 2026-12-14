@@ -28,6 +28,7 @@ function Transfer() {
   const [balances, setBalances] = useState({});
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [demoRecipient, setDemoRecipient] = useState(null);
   const [amount, setAmount] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(null);
@@ -55,11 +56,29 @@ function Transfer() {
           ),
         );
         setBalances(Object.fromEntries(bals));
+
+        // Load the shared demo recipient ("Ankit") so users can send money
+        // to a real destination account without creating a second account.
+        try {
+          const recipient = await api.accounts.demoRecipient(user.id);
+          setDemoRecipient(recipient);
+        } catch {
+          // Non-fatal: the manual receiver-ID field still works.
+        }
       } catch (e) {
         setError(e.message);
       }
     })();
   }, [user]);
+
+  const sendToDemoRecipient =
+    demoRecipient && demoRecipient.accountId
+      ? () => {
+          setError(null);
+          setSuccess(null);
+          setTo(demoRecipient.accountId);
+        }
+      : null;
   const submit = async (e) => {
     e.preventDefault();
     if (!user) return;
@@ -147,6 +166,24 @@ function Transfer() {
               placeholder="Enter receiver account ID"
               className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm focus:border-neon focus:outline-none"
             />
+            {sendToDemoRecipient && (
+              <button
+                type="button"
+                onClick={sendToDemoRecipient}
+                className={`mt-2 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                  to === demoRecipient.accountId
+                    ? "border-neon bg-neon/10 text-neon"
+                    : "border-border text-muted-foreground hover:border-neon hover:text-neon"
+                }`}
+              >
+                {to === demoRecipient.accountId ? (
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                ) : (
+                  <Send className="h-3.5 w-3.5" />
+                )}
+                Send to {demoRecipient.name}
+              </button>
+            )}
           </Field>
         </div>
         <Field label="Amount">

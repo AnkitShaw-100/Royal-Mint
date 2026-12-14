@@ -9,6 +9,7 @@ import {
   deleteAccountController,
   getAccountLedgerController,
   getUserLedgerController,
+  getDemoRecipientController,
 } from "../controllers/account.controller.js";
 
 const router = express.Router();
@@ -18,6 +19,10 @@ router.use(authMiddleware);
 
 // POST - Create new account
 router.post("/create", createAccountController);
+
+// GET - Shared demo recipient ("Ankit") any user can transfer to.
+// Must be declared before the "/:accountId" param route below.
+router.get("/demo-recipient", getDemoRecipientController);
 
 // GET - Get all accounts for authenticated user
 router.get("/", getUserAccountsController);

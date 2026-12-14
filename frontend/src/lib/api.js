@@ -63,6 +63,10 @@ export const api = {
       request("/accounts/", { clerkId }).then((data) =>
         pick(data, "accounts", []),
       ),
+    demoRecipient: (clerkId) =>
+      request("/accounts/demo-recipient", { clerkId }).then((data) =>
+        pick(data, "recipient", null),
+      ),
     create: (clerkId, payload = {}) =>
       request("/accounts/create", {
         method: "POST",

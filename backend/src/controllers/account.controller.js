@@ -117,6 +117,78 @@ async function ensurePlatformFundingAccount(currency = "INR", session) {
   return fundingAccount;
 }
 
+// Fixed identity for the built-in demo recipient ("Ankit") that every user
+// can send money to without having to create a second account first.
+const DEMO_RECIPIENT = {
+  clerkId: "__demo__ankit__",
+  email: "ankit@royalmint.local",
+  firstName: "Ankit",
+  lastName: "(Demo Recipient)",
+};
+
+async function ensureDemoRecipientAccount(currency = "INR", session) {
+  let demoUser = await userModel
+    .findOne({ clerkId: DEMO_RECIPIENT.clerkId })
+    .session(session);
+
+  if (!demoUser) {
+    demoUser = await userModel
+      .create([{ ...DEMO_RECIPIENT }], { session })
+      .then((docs) => docs[0]);
+  }
+
+  let demoAccount = await accountModel
+    .findOne({ user: demoUser._id, currency, status: "ACTIVE" })
+    .session(session);
+
+  if (!demoAccount) {
+    demoAccount = await accountModel
+      .create([{ user: demoUser._id, currency, status: "ACTIVE" }], { session })
+      .then((docs) => docs[0]);
+  }
+
+  return { demoUser, demoAccount };
+}
+
+// GET - Return the shared demo recipient ("Ankit") so any user can transfer to it.
+async function getDemoRecipientController(req, res) {
+  let session;
+  try {
+    const currency = String(req.query.currency || "INR").toUpperCase();
+
+    session = await mongoose.startSession();
+    let result;
+    await session.withTransaction(async () => {
+      result = await ensureDemoRecipientAccount(currency, session);
+    });
+
+    const name = [result.demoUser.firstName, result.demoUser.lastName]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+
+    res.status(200).json({
+      status: "success",
+      recipient: {
+        accountId: result.demoAccount._id,
+        name,
+        currency: result.demoAccount.currency,
+      },
+    });
+  } catch (error) {
+    console.error("Get Demo Recipient Error:", error);
+    res.status(500).json({
+      status: "error",
+      message: "Internal server error",
+      error: error.message,
+    });
+  } finally {
+    if (session) {
+      await session.endSession();
+    }
+  }
+}
+
 // Create new account for user
 async function createAccountController(req, res) {
   let session;
@@ -603,4 +675,5 @@ export {
   deleteAccountController,
   getAccountLedgerController,
   getUserLedgerController,
+  getDemoRecipientController,
 };

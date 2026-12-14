@@ -7,11 +7,6 @@ import userModel from "../models/user.model.js";
  */
 async function authMiddleware(req, res, next) {
   try {
-    // Skip OPTIONS preflight requests
-    if (req.method === "OPTIONS") {
-      return next();
-    }
-
     // Get clerkId from header
     const clerkId = req.headers["x-clerk-id"];
 
@@ -42,12 +37,10 @@ async function authMiddleware(req, res, next) {
     console.log("User authenticated:", user.email);
     next();
   } catch (error) {
-    console.error("Auth Middleware Error:", error.message, error.stack);
-    res.status(500).json({
-      status: "error",
-      message: "Authentication error",
-      error: error.message,
-    });
+    console.error("Auth Middleware Error:", error?.message, error?.stack);
+    // Forward to the global error handler so DB/buffering timeouts are
+    // classified correctly (e.g. 503 DATABASE_TIMEOUT) instead of a generic 500.
+    return next(error);
   }
 }
 
