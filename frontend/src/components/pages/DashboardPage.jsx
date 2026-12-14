@@ -5,13 +5,9 @@ import { api, formatCurrency } from "@/lib/api";
 import { useSyncUser } from "@/hooks/useSyncUser";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/AppShell";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Plus,
-  Wallet,
-  TrendingUp,
-} from "lucide-react";
+import { Plus, Wallet, TrendingUp } from "lucide-react";
+import { FiArrowDownLeft, FiArrowUpRight, FiArrowRight } from "react-icons/fi";
+import { LuHand } from "react-icons/lu";
 
 export function DashboardPage() {
   return (
@@ -76,10 +72,13 @@ function Dashboard() {
   return (
     <div className="space-y-6 pb-24 md:pb-0">
       <div>
-        <p className="text-sm text-muted-foreground">
-          Welcome back, {user?.firstName ?? "there"} 👋
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          Welcome back, {user?.firstName ?? "there"}
+          <LuHand className="h-4 w-4 text-neon" aria-hidden="true" />
         </p>
-        <h1 className="mt-1 font-display text-3xl font-bold">Your Dashboard</h1>
+        <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
+          Your Dashboard
+        </h1>
       </div>
       {error && (
         <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive-foreground">
@@ -97,8 +96,8 @@ function Dashboard() {
               Live
             </span>
           </div>
-          <p className="mt-3 font-display text-5xl font-bold text-neon">
-            {loading ? "—" : formatCurrency(total)}
+          <p className="mt-3 break-words font-display text-4xl font-bold text-neon sm:text-5xl">
+            {loading ? "..." : formatCurrency(total)}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             Across {accounts.length}{" "}
@@ -109,7 +108,7 @@ function Dashboard() {
               to="/transfer"
               className="inline-flex items-center gap-2 rounded-full bg-neon px-4 py-2 text-sm font-semibold text-neon-foreground transition hover:opacity-90"
             >
-              <ArrowUpRight className="h-4 w-4" />
+              <FiArrowUpRight className="h-4 w-4" />
               Send transfer
             </Link>
             <Link
@@ -137,8 +136,12 @@ function Dashboard() {
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-xl font-bold">Your accounts</h2>
-          <Link to="/accounts" className="text-sm text-neon hover:underline">
-            View all →
+          <Link
+            to="/accounts"
+            className="inline-flex items-center gap-1 text-sm text-neon hover:underline"
+          >
+            View all
+            <FiArrowRight className="h-4 w-4" />
           </Link>
         </div>
         {loading ? (
@@ -164,8 +167,12 @@ function Dashboard() {
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-xl font-bold">Recent activity</h2>
-          <Link to="/history" className="text-sm text-neon hover:underline">
-            View all →
+          <Link
+            to="/history"
+            className="inline-flex items-center gap-1 text-sm text-neon hover:underline"
+          >
+            View all
+            <FiArrowRight className="h-4 w-4" />
           </Link>
         </div>
         {loading ? (
@@ -225,7 +232,7 @@ function TxnRow({ txn, accounts }) {
   const fromAccountId = getAccountId(txn.fromAccount);
   const toAccountId = getAccountId(txn.toAccount);
   const isOutgoing = accounts.some((a) => a._id === fromAccountId);
-  const Icon = isOutgoing ? ArrowUpRight : ArrowDownLeft;
+  const Icon = isOutgoing ? FiArrowUpRight : FiArrowDownLeft;
   const relevantAccountId = isOutgoing ? fromAccountId : toAccountId;
   return (
     <div className="flex items-center justify-between p-4">

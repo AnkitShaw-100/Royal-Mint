@@ -3,14 +3,9 @@ import { useEffect, useState } from "react";
 import { api, formatCurrency } from "@/lib/api";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/AppShell";
-import { ArrowRight, Send, CheckCircle2, AlertCircle } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { FiArrowRight, FiArrowDown } from "react-icons/fi";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 export function TransferPage() {
   return (
@@ -124,7 +119,9 @@ function Transfer() {
   return (
     <div className="pb-24 md:pb-0">
       <div className="mb-6">
-        <h1 className="font-display text-3xl font-bold">Send money</h1>
+        <h1 className="font-display text-2xl font-bold sm:text-3xl">
+          Send money
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Move money between your Royal Mint accounts instantly.
         </p>
@@ -135,29 +132,32 @@ function Transfer() {
       >
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] md:items-center">
           <Field label="Sender account">
-            <Select
+            <CustomSelect
               value={from}
               onValueChange={setFrom}
               disabled={senderAccounts.length === 0}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select sender account" />
-              </SelectTrigger>
-              <SelectContent>
-                {senderAccounts.map((a) => (
-                  <SelectItem key={a._id} value={a._id}>
-                    {`${a.currency} • ${formatCurrency(balances[a._id] ?? 0, a.currency)}`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              placeholder="Select sender account"
+              aria-label="Sender account"
+              options={senderAccounts.map((a) => ({
+                value: a._id,
+                label: `${a.currency} • ${formatCurrency(balances[a._id] ?? 0, a.currency)}`,
+                hint: `ID ${a._id.slice(-8)}`,
+              }))}
+            />
             {fromAcc && (
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="mt-2 break-all text-xs text-muted-foreground">
                 Selected sender ID: {fromAcc._id}
               </p>
             )}
           </Field>
-          <ArrowRight className="mx-auto hidden h-5 w-5 self-center text-muted-foreground md:block" />
+          <FiArrowDown
+            className="mx-auto h-5 w-5 self-center text-muted-foreground md:hidden"
+            aria-hidden="true"
+          />
+          <FiArrowRight
+            className="mx-auto hidden h-5 w-5 self-center text-muted-foreground md:block"
+            aria-hidden="true"
+          />
           <Field label="Receiver account ID">
             <input
               type="text"
@@ -195,7 +195,7 @@ function Transfer() {
               placeholder="0.00"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded-2xl border border-border bg-background px-4 py-5 font-display text-3xl font-bold focus:border-neon focus:outline-none"
+              className="w-full rounded-2xl border border-border bg-background px-4 py-5 pr-16 font-display text-2xl font-bold focus:border-neon focus:outline-none sm:text-3xl"
             />
             {fromAcc && (
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">

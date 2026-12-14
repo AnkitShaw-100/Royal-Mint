@@ -29,7 +29,7 @@ function Profile() {
   }, [user]);
   return (
     <div className="space-y-6 pb-24 md:pb-0">
-      <h1 className="font-display text-3xl font-bold">Profile</h1>
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">Profile</h1>
       <div className="overflow-hidden rounded-3xl border border-border bg-surface/60">
         <div className="h-32 bg-gradient-to-r from-neon/30 via-neon/60 to-neon/30" />
         <div className="-mt-12 px-6 pb-6">
@@ -38,10 +38,10 @@ function Profile() {
             alt={user?.fullName ?? "Profile"}
             className="h-24 w-24 rounded-full border-4 border-background object-cover"
           />
-          <h2 className="mt-4 font-display text-2xl font-bold">
-            {user?.fullName ?? "—"}
+          <h2 className="mt-4 break-words font-display text-2xl font-bold">
+            {user?.fullName ?? "Not available"}
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="break-words text-sm text-muted-foreground">
             {user?.primaryEmailAddress?.emailAddress}
           </p>
         </div>
@@ -55,13 +55,13 @@ function Profile() {
         <InfoRow
           icon={UserIcon}
           label="Clerk ID"
-          value={user?.id ?? "—"}
+          value={user?.id ?? "Not available"}
           mono
         />
         <InfoRow
           icon={Mail}
           label="Email"
-          value={user?.primaryEmailAddress?.emailAddress ?? "—"}
+          value={user?.primaryEmailAddress?.emailAddress ?? "Not available"}
         />
         <InfoRow
           icon={Calendar}
@@ -77,7 +77,7 @@ function Profile() {
         <InfoRow
           icon={UserIcon}
           label="Database ID"
-          value={loading ? "Loading…" : (dbUser?._id ?? "—")}
+          value={loading ? "Loading…" : (dbUser?._id ?? "Not available")}
           mono
         />
       </div>

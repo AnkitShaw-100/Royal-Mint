@@ -4,6 +4,7 @@ import { api, formatCurrency } from "@/lib/api";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/AppShell";
 import { Plus, MoreVertical, Lock, Unlock, Trash2 } from "lucide-react";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 const CURRENCIES = ["INR", "USD", "EUR", "GBP", "JPY"];
 
@@ -83,27 +84,26 @@ function Accounts() {
     <div className="space-y-6 pb-24 md:pb-0">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold">Accounts</h1>
+          <h1 className="font-display text-2xl font-bold sm:text-3xl">
+            Accounts
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Manage your accounts and currencies.
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-border bg-surface/60 p-1">
-          <select
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-            className="rounded-full bg-transparent px-3 py-1.5 text-sm focus:outline-none"
-          >
-            {CURRENCIES.map((c) => (
-              <option key={c} value={c} className="bg-surface">
-                {c}
-              </option>
-            ))}
-          </select>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <div className="w-28 shrink-0">
+            <CustomSelect
+              value={currency}
+              onValueChange={setCurrency}
+              aria-label="Account currency"
+              options={CURRENCIES.map((c) => ({ value: c, label: c }))}
+            />
+          </div>
           <button
             onClick={create}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-full bg-neon px-4 py-1.5 text-sm font-semibold text-neon-foreground transition hover:opacity-90 disabled:opacity-50"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-2xl bg-neon px-5 text-sm font-semibold text-neon-foreground transition hover:opacity-90 disabled:opacity-50 sm:flex-none"
           >
             <Plus className="h-4 w-4" />
             New
@@ -189,12 +189,13 @@ function AccountCard({ account, balance, onFreeze, onActivate, onClose }) {
         </div>
         <button
           onClick={() => setOpen(!open)}
-          className="rounded-full p-1.5 text-muted-foreground hover:bg-background hover:text-foreground"
+          aria-label="Account options"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
         >
           <MoreVertical className="h-4 w-4" />
         </button>
       </div>
-      <p className="mt-6 font-display text-3xl font-bold text-neon">
+      <p className="mt-6 break-words font-display text-2xl font-bold text-neon sm:text-3xl">
         {formatCurrency(balance, account.currency)}
       </p>
       <div className="mt-4 flex items-center justify-between">
@@ -208,14 +209,14 @@ function AccountCard({ account, balance, onFreeze, onActivate, onClose }) {
         </span>
       </div>
       {open && (
-        <div className="absolute right-4 top-12 z-10 w-44 overflow-hidden rounded-2xl border border-border bg-popover shadow-xl">
+        <div className="absolute right-4 top-16 z-10 w-44 overflow-hidden rounded-2xl border border-border bg-popover shadow-xl">
           {account.status === "ACTIVE" ? (
             <button
               onClick={() => {
                 setOpen(false);
                 onFreeze();
               }}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-surface"
+              className="flex min-h-11 w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-surface"
             >
               <Lock className="h-3.5 w-3.5" />
               Freeze
@@ -226,7 +227,7 @@ function AccountCard({ account, balance, onFreeze, onActivate, onClose }) {
                 setOpen(false);
                 onActivate();
               }}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-surface"
+              className="flex min-h-11 w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-surface"
             >
               <Unlock className="h-3.5 w-3.5" />
               Activate
@@ -237,7 +238,7 @@ function AccountCard({ account, balance, onFreeze, onActivate, onClose }) {
               setOpen(false);
               onClose();
             }}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-destructive hover:bg-surface"
+            className="flex min-h-11 w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-destructive hover:bg-surface"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Close account

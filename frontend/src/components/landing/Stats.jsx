@@ -7,14 +7,14 @@ const stats = [
 
 export function Stats() {
   return (
-    <section className="mx-auto mt-32 max-w-6xl px-4">
-      <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
+    <section className="mx-auto mt-20 max-w-6xl px-4 sm:px-6 md:mt-32">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="bg-background p-8 text-center">
-            <p className="font-display text-4xl font-bold text-neon md:text-5xl">
+          <div key={s.label} className="bg-background p-6 text-center sm:p-8">
+            <p className="font-display text-3xl font-bold text-neon sm:text-4xl md:text-5xl">
               {s.n}
             </p>
-            <p className="mt-2 text-xs uppercase tracking-wider text-muted-foreground">
+            <p className="mt-2 text-[11px] uppercase tracking-wider text-muted-foreground sm:text-xs">
               {s.label}
             </p>
           </div>

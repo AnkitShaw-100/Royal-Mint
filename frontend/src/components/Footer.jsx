@@ -17,9 +17,9 @@ const cols = [
 
 export function Footer() {
   return (
-    <footer className="mx-auto mt-24 max-w-6xl px-4 pb-10">
-      <div className="rounded-3xl border border-border bg-surface/40 p-8 md:p-12">
-        <div className="grid gap-10 md:grid-cols-5">
+    <footer className="mx-auto mt-20 max-w-6xl px-4 pb-10 sm:px-6 md:mt-24">
+      <div className="rounded-3xl border border-border bg-surface/40 p-6 sm:p-8 md:p-12">
+        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-5 md:gap-10">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-neon" strokeWidth={2.5} />
@@ -64,7 +64,8 @@ export function Footer() {
               <a
                 key={i}
                 href="#"
-                className="rounded-full border border-border bg-background p-2 text-muted-foreground transition hover:border-neon hover:text-neon"
+                aria-label="Social link"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition hover:border-neon hover:text-neon"
               >
                 <Icon className="h-4 w-4" />
               </a>
@@ -73,7 +74,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mt-8 select-none text-center font-display text-7xl font-bold tracking-tighter text-neon md:text-9xl">
+      <div className="mt-8 select-none overflow-hidden text-center font-display text-5xl font-bold leading-none tracking-tighter text-neon sm:text-7xl md:text-9xl">
         Royal Mint
       </div>
     </footer>

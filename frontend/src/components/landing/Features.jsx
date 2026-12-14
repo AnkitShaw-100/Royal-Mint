@@ -19,7 +19,7 @@ const features = [
   {
     icon: Lock,
     title: "Account states",
-    text: "ACTIVE, FROZEN, CLOSED — enforce business rules at the account level, not in code.",
+    text: "ACTIVE, FROZEN, CLOSED. Enforce business rules at the account level, not in code.",
   },
   {
     icon: Webhook,
@@ -35,21 +35,24 @@ const features = [
 
 export function Features() {
   return (
-    <section id="features" className="mx-auto mt-32 max-w-6xl px-4">
+    <section
+      id="features"
+      className="mx-auto mt-20 max-w-6xl px-4 sm:px-6 md:mt-32"
+    >
       <div className="max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-neon">
           Capabilities
         </p>
-        <h2 className="mt-2 font-display text-3xl font-bold leading-tight md:text-5xl">
+        <h2 className="mt-2 font-display text-2xl font-bold leading-tight sm:text-3xl md:text-5xl">
           Everything you need to move money safely.
         </h2>
-        <p className="mt-4 text-muted-foreground">
-          Royal Mint is a transactions engine — not a bank. Open accounts,
+        <p className="mt-4 text-sm text-muted-foreground md:text-base">
+          Royal Mint is a transactions engine, not a bank. Open accounts,
           transfer between them, and reconcile with confidence.
         </p>
       </div>
 
-      <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3 md:mt-12">
         {features.map((f) => {
           const Icon = f.icon;
           return (

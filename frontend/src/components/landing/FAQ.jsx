@@ -4,7 +4,7 @@ import { useState } from "react";
 const faqs = [
   {
     q: "Is Royal Mint a bank?",
-    a: "No. Royal Mint is a transactions and ledger system. It moves money between accounts you define — it does not hold customer deposits or issue cards.",
+    a: "No. Royal Mint is a transactions and ledger system. It moves money between accounts you define, not a place that holds customer deposits or issues cards.",
   },
   {
     q: "What does idempotency mean here?",
@@ -20,18 +20,18 @@ const faqs = [
   },
   {
     q: "Do you send notifications?",
-    a: "Yes — registration, transfer success, and transfer failure events trigger email notifications. Failures degrade gracefully if the email service is down.",
+    a: "Yes. Registration, transfer success, and transfer failure events trigger email notifications. Failures degrade gracefully if the email service is down.",
   },
 ];
 
 export function FAQ() {
   return (
-    <section id="faq" className="mx-auto mt-32 max-w-3xl px-4">
+    <section id="faq" className="mx-auto mt-20 max-w-3xl px-4 sm:px-6 md:mt-32">
       <div className="text-center">
         <p className="text-xs font-semibold uppercase tracking-wider text-neon">
           FAQ
         </p>
-        <h2 className="mt-2 font-display text-3xl font-bold md:text-5xl">
+        <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl md:text-5xl">
           Questions, answered.
         </h2>
       </div>
