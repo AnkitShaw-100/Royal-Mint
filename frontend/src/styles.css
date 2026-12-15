@@ -140,6 +140,18 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Hash links (e.g. #features) land below the floating navbar instead of
+     under it, and glide there rather than jumping. */
+  html {
+    scroll-padding-top: 6rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     background-image: var(--gradient-radial);
     background-attachment: fixed;

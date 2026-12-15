@@ -9,7 +9,7 @@ import { CTA } from "@/components/landing/CTA";
 
 export function HomePage() {
   return (
-    <div className="min-h-screen overflow-hidden">
+    <div className="min-h-screen overflow-x-clip">
       <Navbar />
       <main>
         <Hero />

@@ -34,7 +34,7 @@ export function ComingSoonPage() {
   const title = TITLES[slug] ?? prettify(slug) ?? "This page";
 
   return (
-    <div className="flex min-h-screen flex-col overflow-hidden">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <Navbar />
       <main className="flex flex-1 items-center justify-center px-4 py-24 sm:px-6">
         <div className="mx-auto max-w-md text-center">
