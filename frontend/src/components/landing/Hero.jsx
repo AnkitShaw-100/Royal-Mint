@@ -118,14 +118,11 @@ function LiveTxnPanel() {
       <div className="overflow-hidden rounded-2xl border border-border bg-surface/80 shadow-card backdrop-blur">
         {/* window chrome */}
         <div className="flex items-center justify-between border-b border-border bg-surface-elevated/60 px-4 py-2.5">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-foreground/20" />
-            <span className="h-2.5 w-2.5 rounded-full bg-foreground/20" />
-            <span className="h-2.5 w-2.5 rounded-full bg-neon/60" />
+          <div className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+            <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+            <span className="h-3 w-3 rounded-full bg-[#28c840]" />
           </div>
-          <span className="truncate px-2 font-mono text-[11px] text-muted-foreground">
-            royal-mint.app/transactions
-          </span>
           <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-neon">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neon" />
             LIVE
