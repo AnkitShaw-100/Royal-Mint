@@ -8,6 +8,7 @@ import userRouter from "./src/routes/user.routes.js";
 import accountRouter from "./src/routes/account.routes.js";
 import transactionRouter from "./src/routes/transaction.routes.js";
 import webhookRouter from "./src/routes/webhook.routes.js";
+import userModel from "./src/models/user.model.js";
 
 dotenv.config();
 
@@ -110,6 +111,27 @@ app.get("/health", (req, res) => {
     status: "ok",
     mongoConnected: isMongoConnected(),
   });
+});
+
+// Keep-alive ping for a scheduled job (e.g. Vercel Cron). Runs a real, tiny
+// read so the free Atlas cluster registers activity and is not paused for
+// inactivity. If CRON_SECRET is set, only callers that present it are allowed;
+// otherwise the endpoint is open (it only performs a harmless read).
+app.get(["/ping", "/api/ping"], async (req, res) => {
+  const secret = process.env.CRON_SECRET;
+  if (secret && req.header("authorization") !== `Bearer ${secret}`) {
+    return res.status(401).json({ status: "unauthorized" });
+  }
+  try {
+    await connectDB();
+    // A model op buffers until the connection is ready, so this works on a
+    // cold start and registers a real read against the cluster.
+    const users = await userModel.estimatedDocumentCount();
+    res.json({ status: "ok", users, pingedAt: new Date().toISOString() });
+  } catch (error) {
+    console.error("Keep-alive ping failed:", error.message);
+    res.status(503).json({ status: "error", message: error.message });
+  }
 });
 
 // Routes
