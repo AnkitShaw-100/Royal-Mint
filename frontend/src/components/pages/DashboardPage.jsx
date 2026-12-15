@@ -5,9 +5,8 @@ import { api, formatCurrency } from "@/lib/api";
 import { useSyncUser } from "@/hooks/useSyncUser";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/AppShell";
-import { Plus, Wallet, TrendingUp } from "lucide-react";
+import { Plus, TrendingUp } from "lucide-react";
 import { FiArrowDownLeft, FiArrowUpRight, FiArrowRight } from "react-icons/fi";
-import { LuHand } from "react-icons/lu";
 
 export function DashboardPage() {
   return (
@@ -69,15 +68,23 @@ function Dashboard() {
     };
   }, [user]);
   const total = Object.values(balances).reduce((a, b) => a + b, 0);
+  const outgoingTxns = txns.filter((t) =>
+    accounts.some((a) => a._id === getAccountId(t.fromAccount)),
+  );
+  const sentCount = outgoingTxns.length;
+  const recvCount = txns.length - sentCount;
+  const sentTotal = outgoingTxns.reduce((s, t) => s + t.amount, 0);
+  const recvTotal = txns
+    .filter((t) => !accounts.some((a) => a._id === getAccountId(t.fromAccount)))
+    .reduce((s, t) => s + t.amount, 0);
   return (
     <div className="space-y-6 pb-24 md:pb-0">
       <div>
-        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          Welcome back, {user?.firstName ?? "there"}
-          <LuHand className="h-4 w-4 text-neon" aria-hidden="true" />
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Your dashboard
         </p>
         <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
-          Your Dashboard
+          Welcome back, {user?.firstName ?? "there"}
         </h1>
       </div>
       {error && (
@@ -85,63 +92,61 @@ function Dashboard() {
           {error}
         </div>
       )}
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="md:col-span-2 overflow-hidden rounded-2xl border border-border bg-surface/60 p-6">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Net position
+      <div className="grid items-stretch gap-4 md:grid-cols-3">
+        <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface/60 p-6 sm:p-7 md:col-span-2">
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Total balance
+              </p>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-neon/10 px-2 py-0.5 text-[10px] font-semibold text-neon">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neon" />
+                Live
+              </span>
+            </div>
+            <p className="mt-4 break-words font-display text-4xl font-bold tabular-nums text-neon sm:text-5xl">
+              {loading ? "..." : formatCurrency(total)}
             </p>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-neon/10 px-2 py-0.5 text-[10px] font-semibold text-neon">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neon" />
-              Live
-            </span>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Across {accounts.length}{" "}
+              {accounts.length === 1 ? "account" : "accounts"}
+            </p>
           </div>
-          <p className="mt-3 break-words font-display text-4xl font-bold text-neon sm:text-5xl">
-            {loading ? "..." : formatCurrency(total)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Across {accounts.length}{" "}
-            {accounts.length === 1 ? "account" : "accounts"}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-8 flex flex-wrap gap-2">
             <Link
               to="/transfer"
-              className="inline-flex items-center gap-2 rounded-full bg-neon px-4 py-2 text-sm font-semibold text-neon-foreground transition hover:opacity-90"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-neon px-5 py-2.5 text-sm font-semibold text-neon-foreground transition-colors hover:bg-neon/90"
             >
               <FiArrowUpRight className="h-4 w-4" />
               Send transfer
             </Link>
             <Link
               to="/accounts"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-surface"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-neon/50 hover:bg-surface"
             >
               <Plus className="h-4 w-4" />
               New account
             </Link>
           </div>
         </div>
-        <div className="space-y-4">
-          <Stat
-            icon={Wallet}
-            label="Accounts"
-            value={String(accounts.length)}
-          />
-          <Stat
-            icon={TrendingUp}
-            label="Transactions"
-            value={String(txns.length)}
-          />
-        </div>
+        <ActivityStat
+          total={txns.length}
+          sentCount={sentCount}
+          recvCount={recvCount}
+          sentTotal={sentTotal}
+          recvTotal={recvTotal}
+          loading={loading}
+        />
       </div>
       <section>
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold">Your accounts</h2>
           <Link
             to="/accounts"
-            className="inline-flex items-center gap-1 text-sm text-neon hover:underline"
+            className="group -mr-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-neon"
           >
             View all
-            <FiArrowRight className="h-4 w-4" />
+            <FiArrowRight className="h-4 w-4 text-neon" />
           </Link>
         </div>
         {loading ? (
@@ -165,14 +170,14 @@ function Dashboard() {
         )}
       </section>
       <section>
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold">Recent activity</h2>
           <Link
             to="/history"
-            className="inline-flex items-center gap-1 text-sm text-neon hover:underline"
+            className="group -mr-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-neon"
           >
             View all
-            <FiArrowRight className="h-4 w-4" />
+            <FiArrowRight className="h-4 w-4 text-neon" />
           </Link>
         </div>
         {loading ? (
@@ -194,14 +199,62 @@ function Dashboard() {
     </div>
   );
 }
-function Stat({ icon: Icon, label, value }) {
+function ActivityStat({
+  total,
+  sentCount,
+  recvCount,
+  sentTotal,
+  recvTotal,
+  loading,
+}) {
   return (
-    <div className="rounded-3xl border border-border bg-surface/60 p-5">
-      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-background">
-        <Icon className="h-4 w-4 text-neon" />
+    <div className="flex flex-col rounded-3xl border border-border bg-surface/60 p-5">
+      <div className="flex items-center justify-between">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-background">
+          <TrendingUp className="h-4 w-4 text-neon" />
+        </span>
+        <span className="text-xs text-muted-foreground">Transactions</span>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">{label}</p>
-      <p className="font-display text-2xl font-bold">{value}</p>
+      <p className="mt-4 font-display text-3xl font-bold tabular-nums">
+        {loading ? "..." : total}
+      </p>
+      <p className="text-xs text-muted-foreground">total processed</p>
+      <div className="mt-auto space-y-3 border-t border-border pt-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neon/10">
+              <FiArrowDownLeft className="h-3.5 w-3.5 text-neon" />
+            </span>
+            <span className="text-xs leading-tight">
+              <span className="block font-medium text-foreground">
+                Received
+              </span>
+              <span className="block text-[10px] text-muted-foreground">
+                {recvCount} {recvCount === 1 ? "transfer" : "transfers"}
+              </span>
+            </span>
+          </span>
+          <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-neon">
+            +{formatCurrency(recvTotal)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-500/10">
+              <FiArrowUpRight className="h-3.5 w-3.5 text-red-400" />
+            </span>
+            <span className="text-xs leading-tight">
+              <span className="block font-medium text-foreground">Sent</span>
+              <span className="block text-[10px] text-muted-foreground">
+                {sentCount} {sentCount === 1 ? "transfer" : "transfers"}
+              </span>
+            </span>
+          </span>
+          <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-red-400">
+            -{formatCurrency(sentTotal)}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -209,20 +262,20 @@ function AccountCard({ account, balance }) {
   return (
     <Link
       to="/accounts"
-      className="group block rounded-3xl border border-border bg-surface/60 p-5 transition hover:border-neon/40"
+      className="group block rounded-3xl border border-border bg-surface/60 p-5 transition-colors hover:border-neon/50 hover:bg-surface"
     >
-      <div className="flex items-center justify-between">
-        <div className="font-mono text-xs text-muted-foreground">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0 truncate font-mono text-xs text-muted-foreground">
           •••• {account._id.slice(-6).toUpperCase()}
         </div>
         <span
-          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${account.status === "ACTIVE" ? "bg-neon/20 text-neon" : "bg-muted text-muted-foreground"}`}
+          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${account.status === "ACTIVE" ? "bg-neon/20 text-neon" : "bg-muted text-muted-foreground"}`}
         >
           {account.status}
         </span>
       </div>
       <p className="mt-4 text-xs text-muted-foreground">{account.currency}</p>
-      <p className="font-display text-2xl font-bold">
+      <p className="truncate font-display text-2xl font-bold tabular-nums">
         {formatCurrency(balance, account.currency)}
       </p>
     </Link>
@@ -235,31 +288,31 @@ function TxnRow({ txn, accounts }) {
   const Icon = isOutgoing ? FiArrowUpRight : FiArrowDownLeft;
   const relevantAccountId = isOutgoing ? fromAccountId : toAccountId;
   return (
-    <div className="flex items-center justify-between p-4">
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background">
+    <div className="flex items-center justify-between gap-3 p-4 transition-colors first:rounded-t-3xl last:rounded-b-3xl hover:bg-surface/70">
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background">
           <Icon
-            className={`h-4 w-4 ${isOutgoing ? "text-foreground" : "text-neon"}`}
+            className={`h-4 w-4 ${isOutgoing ? "text-red-400" : "text-neon"}`}
           />
         </div>
-        <div>
-          <p className="text-sm font-medium">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium">
             {isOutgoing ? "Sent" : "Received"}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="truncate text-xs text-muted-foreground">
             {new Date(txn.createdAt).toLocaleString()}
           </p>
           {relevantAccountId && (
-            <p className="text-[10px] text-muted-foreground">
+            <p className="truncate text-[10px] text-muted-foreground">
               {isOutgoing ? "From" : "To"} ••••
               {String(relevantAccountId).slice(-6).toUpperCase()}
             </p>
           )}
         </div>
       </div>
-      <div className="text-right">
+      <div className="shrink-0 text-right">
         <p
-          className={`font-mono text-sm font-semibold ${isOutgoing ? "text-foreground" : "text-neon"}`}
+          className={`font-mono text-sm font-semibold tabular-nums ${isOutgoing ? "text-red-400" : "text-neon"}`}
         >
           {isOutgoing ? "−" : "+"}
           {formatCurrency(txn.amount)}
@@ -288,7 +341,7 @@ function EmptyState({ title, text, cta }) {
       <p className="mt-1 text-sm text-muted-foreground">{text}</p>
       <Link
         to={cta.to}
-        className="mt-4 inline-flex rounded-full bg-neon px-5 py-2 text-sm font-semibold text-neon-foreground"
+        className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-neon px-5 py-2.5 text-sm font-semibold text-neon-foreground transition-colors hover:bg-neon/90"
       >
         {cta.label}
       </Link>

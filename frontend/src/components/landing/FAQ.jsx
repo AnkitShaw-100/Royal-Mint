@@ -1,6 +1,9 @@
 import { Plus, Minus } from "lucide-react";
 import { useState } from "react";
 
+// Served from frontend/public (Vite exposes it at the site root).
+const faqImage = "/faq-tiles.jpg";
+
 const faqs = [
   {
     q: "Is Royal Mint a bank?",
@@ -26,20 +29,37 @@ const faqs = [
 
 export function FAQ() {
   return (
-    <section id="faq" className="mx-auto mt-20 max-w-3xl px-4 sm:px-6 md:mt-32">
-      <div className="text-center">
-        <p className="text-xs font-semibold uppercase tracking-wider text-neon">
-          FAQ
-        </p>
-        <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl md:text-5xl">
-          Questions, answered.
-        </h2>
-      </div>
+    <section id="faq" className="mx-auto mt-20 max-w-6xl px-4 sm:px-6 md:mt-32">
+      <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch lg:gap-16">
+        {/* Left: heading + image (image fills to match the questions height) */}
+        <div className="flex flex-col">
+          <p className="text-xs font-semibold uppercase tracking-wider text-neon">
+            FAQ
+          </p>
+          <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl md:text-5xl">
+            Questions, answered.
+          </h2>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            The essentials on how Royal Mint moves money and keeps an
+            unbreakable record of every transfer.
+          </p>
 
-      <div className="mt-10 space-y-2">
-        {faqs.map((f, i) => (
-          <Item key={i} q={f.q} a={f.a} />
-        ))}
+          <div className="relative mt-8 min-h-[220px] flex-1 overflow-hidden rounded-3xl border border-border">
+            <img
+              src={faqImage}
+              alt="Letter tiles arranged into words, a cue that every question here has a clear answer."
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+        </div>
+
+        {/* Right: questions, bottom-aligned so they end level with the image */}
+        <div className="flex flex-col gap-2 lg:justify-end">
+          {faqs.map((f, i) => (
+            <Item key={i} q={f.q} a={f.a} />
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -50,11 +70,18 @@ function Item({ q, a }) {
   return (
     <button
       onClick={() => setOpen(!open)}
-      className="block w-full rounded-2xl border border-border bg-surface/40 p-5 text-left transition hover:bg-surface/70"
+      aria-expanded={open}
+      className="block w-full rounded-2xl border border-border bg-surface/40 p-5 text-left transition-colors hover:border-neon/30 hover:bg-surface/70"
     >
       <div className="flex items-center justify-between gap-4">
         <span className="font-display text-base font-semibold">{q}</span>
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border text-neon">
+        <span
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors ${
+            open
+              ? "border-neon bg-neon/10 text-neon"
+              : "border-border text-neon"
+          }`}
+        >
           {open ? (
             <Minus className="h-3.5 w-3.5" />
           ) : (
@@ -62,7 +89,11 @@ function Item({ q, a }) {
           )}
         </span>
       </div>
-      {open && <p className="mt-3 text-sm text-muted-foreground">{a}</p>}
+      {open && (
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {a}
+        </p>
+      )}
     </button>
   );
 }

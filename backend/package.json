@@ -19,6 +19,7 @@
     "express": "^5.2.1",
     "mongoose": "^9.2.1",
     "nodemon": "^3.1.14",
-    "prettier": "^3.7.3"
+    "prettier": "^3.7.3",
+    "svix": "^2.11.2"
   }
 }
