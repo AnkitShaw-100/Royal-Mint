@@ -20,8 +20,8 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full">
-      <div className="mx-auto mt-4 max-w-6xl px-4">
+    <header className="sticky top-0 z-50 w-full pt-4">
+      <div className="mx-auto max-w-6xl px-4">
         <nav className="flex items-center justify-between gap-4 rounded-full border border-border bg-background/70 px-4 py-2 backdrop-blur-xl shadow-card">
           <Link to="/" className="flex items-center gap-2 pl-2">
             <Sparkles className="h-5 w-5 text-neon" strokeWidth={2.5} />
