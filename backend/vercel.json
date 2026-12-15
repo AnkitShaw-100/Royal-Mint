@@ -1,7 +1,7 @@
 {
   "crons": [
     {
-      "path": "/api/ping",
+      "path": "/ping",
       "schedule": "0 6 * * *"
     }
   ]
