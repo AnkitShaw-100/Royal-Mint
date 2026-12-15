@@ -1,24 +1,27 @@
-# Bank Transaction System
+# Royal Mint — Transactions & Ledger System
 
-A secure, full-stack banking application with user authentication, account management, and transaction processing with immutable ledger tracking.
+A secure, full-stack transactions application with Clerk authentication, multi-account management, and money transfers backed by an immutable double-entry ledger.
 
 ## Technology Stack
 
 ### Backend
-- Node.js with Express.js
-- MongoDB database with Mongoose ODM
+- Node.js with Express.js (v5)
+- MongoDB with Mongoose ODM (multi-document transactions)
 - Clerk authentication integration
+- Svix for Clerk webhook signature verification
 - EmailJS for email notifications
 - CORS enabled for cross-origin requests
 
 ### Frontend
 - React 19 with Vite
-- TypeScript/JavaScript with React Router
-- Tailwind CSS for styling
-- Radix UI component library
-- Clerk React SDK for authentication
-- Sonner for toast notifications
-- Lucide React for icons
+- React Router for client-side routing
+- Tailwind CSS v4 (dark theme, single neon-lime accent)
+- Geist / Geist Mono typography
+- Clerk React SDK for authentication (with `@clerk/themes` dark theme)
+- `react-icons` and `lucide-react` for iconography
+- `framer-motion` for scroll-driven landing animations
+- Custom accessible dropdown (replaces Radix Select); a few Radix primitives remain for dialog/tooltip
+- Fully responsive: desktop sidebar + mobile bottom navigation
 
 ## Features Implemented
 
@@ -34,7 +37,8 @@ A secure, full-stack banking application with user authentication, account manag
 - Email notifications on account registration
 
 ### Account Management
-- Create new bank accounts with currency support
+- Create multiple bank accounts per user (INR)
+- New accounts are auto-funded with a welcome bonus (₹10,000) from an internal platform funding account
 - View all user accounts
 - Account status management (ACTIVE, FROZEN, CLOSED)
 - Real-time balance calculation from ledger entries
@@ -42,6 +46,7 @@ A secure, full-stack banking application with user authentication, account manag
 
 ### Transactions
 - Money transfer between accounts
+- Built-in demo recipient ("Ankit") so every user can make a real transfer without creating a second account
 - Idempotency key support for safe transaction retry
 - Transaction status tracking (PENDING, COMPLETED, FAILED, REVERSED)
 - Email notifications for successful and failed transactions
@@ -55,9 +60,18 @@ A secure, full-stack banking application with user authentication, account manag
 - Complete transaction history per account
 - Ledger entries cannot be updated or deleted, only new entries can be created
 
+### Data Lifecycle (Clerk Webhooks)
+- Clerk `user.deleted` webhook (Svix-signed) cascade-deletes the user and everything that belongs to them: their accounts, every transaction touching those accounts, and their ledger entries, in a single MongoDB transaction
+- Signature verification with `CLERK_WEBHOOK_SIGNING_SECRET`; other events (`created`, `updated`, `merged`) are acknowledged without action
+- The demo recipient and system funding accounts are hard-protected from deletion
+
+### Built-in / System Accounts
+- **Demo recipient** (`__demo__ankit__`): a shared "Ankit" account every user can send money to; auto-created on first request
+- **Platform funding / system account** (`__system__royal_mint__`, `isSystemUser: true`): funds new-account welcome bonuses; auto-created on demand, so it is safe to delete and will be recreated
+
 ### Dashboard
 - Overview of total balance across all accounts
-- Count of active accounts
+- Received vs. sent breakdown (counts and totals)
 - Recent transactions display
 - Quick access to key features
 
@@ -67,7 +81,8 @@ A secure, full-stack banking application with user authentication, account manag
 - **Accounts**: Manage accounts, view balances, create new accounts
 - **Transfer**: Execute money transfers between accounts with confirmation
 - **History**: View complete transaction ledger with filtering and pagination
-- **Profile**: User information display and account settings
+- **Profile**: Account identity record with copyable IDs; the Clerk account menu (manage account / sign out) lives here
+- **Coming Soon**: Placeholder page that footer links route to for unbuilt sections
 
 ## Project Structure
 
@@ -91,8 +106,11 @@ backend/
 │   │   └── immutable-ledger.plugin.js # Ledger immutability enforcement
 │   ├── routes/
 │   │   ├── user.routes.js        # User endpoints
-│   │   ├── account.routes.js     # Account endpoints
-│   │   └── transaction.routes.js # Transaction endpoints
+│   │   ├── account.routes.js     # Account endpoints (+ demo-recipient)
+│   │   ├── transaction.routes.js # Transaction endpoints
+│   │   └── webhook.routes.js     # Clerk (Svix) webhook endpoint
+│   ├── controllers/
+│   │   └── webhook.controller.js # Signature verify + user.deleted cascade
 │   └── services/
 │       └── email.service.js      # Email notification service
 ├── server.js                      # Express app initialization
@@ -101,32 +119,28 @@ backend/
 frontend/
 ├── src/
 │   ├── components/
-│   │   ├── Layout.jsx            # Main layout wrapper
-│   │   ├── Navbar.jsx            # Navigation bar
-│   │   ├── Footer.jsx            # Footer
-│   │   └── ui/                   # Radix UI components
-│   ├── pages/
-│   │   ├── Home.jsx              # Landing page
-│   │   ├── Dashboard.jsx         # Main dashboard
-│   │   ├── Accounts.jsx          # Account management
-│   │   ├── Transfer.jsx          # Money transfer
-│   │   ├── History.jsx           # Transaction history
-│   │   ├── Profile.jsx           # User profile
-│   │   ├── Admin.jsx             # Admin interface
-│   │   └── AdminPanel.jsx        # Admin panel
-│   ├── services/
-│   │   └── apiService.js         # Backend API client
-│   ├── hooks/
-│   │   └── useSyncUserToDatabase.js # User sync hook
-│   ├── App.jsx                   # Main app component
-│   └── main.jsx                  # React entry point
+│   │   ├── AppShell.jsx         # Authenticated layout (sidebar + mobile nav)
+│   │   ├── Navbar.jsx           # Landing navigation bar
+│   │   ├── Footer.jsx           # Footer
+│   │   ├── RequireAuth.jsx      # Auth gate
+│   │   ├── landing/             # Hero, Features, HowItWorks, FAQ, CTA, Stats
+│   │   ├── pages/               # DashboardPage, AccountsPage, TransferPage,
+│   │   │                        #   HistoryPage, ProfilePage, ComingSoonPage, HomePage
+│   │   └── ui/                  # CustomSelect and shared UI primitives
+│   ├── lib/
+│   │   ├── api.js               # Backend API client
+│   │   ├── clerk.js             # Clerk config helpers
+│   │   └── utils.js             # Shared helpers
+│   ├── hooks/                   # Custom React hooks (e.g. user sync)
+│   ├── App.jsx                  # Routes + ClerkProvider (dark theme)
+│   └── main.jsx                 # React entry point
 └── package.json
 ```
 
 ## Installation
 
 ### Prerequisites
-- Node.js (v16 or higher)
+- Node.js (v18 or higher; Express 5 requires it)
 - MongoDB (local or MongoDB Atlas)
 - EmailJS account (for email notifications)
 - Clerk account (for authentication)
@@ -152,14 +166,20 @@ cp .env.example .env
 ```
 MONGODB_URI=your_mongodb_connection_string
 PORT=5000
+JWT_SECRET=your_jwt_secret
 FRONTEND_URL=http://localhost:5173
+
+# Clerk webhook signing secret (Svix) for user.deleted cascade cleanup.
+# Clerk Dashboard > Webhooks > add endpoint -> /api/webhooks/clerk, copy "Signing Secret".
+CLERK_WEBHOOK_SIGNING_SECRET=whsec_your_signing_secret
 
 # EmailJS Configuration
 EMAILJS_SERVICE_ID=your_service_id
-EMAILJS_TEMPLATE_ID_REGISTRATION=your_template_id
-EMAILJS_TEMPLATE_ID_TRANSACTION=your_template_id
+EMAILJS_TEMPLATE_ID=your_template_id
 EMAILJS_PUBLIC_KEY=your_public_key
 EMAILJS_PRIVATE_KEY=your_private_key
+EMAILJS_FROM_NAME=Royal Mint
+EMAILJS_REPLY_TO=support@example.com
 
 # Ledger immutability setting
 LEDGER_IMMUTABLE=true
@@ -236,6 +256,11 @@ Create new account (requires authentication)
 Get all user accounts (requires authentication)
 - Response: Array of account objects for authenticated user
 
+**GET /accounts/demo-recipient**
+Get the shared demo recipient ("Ankit") so any user can transfer to it
+- Query: `currency` (optional, default `INR`)
+- Response: `{recipient: {accountId, name, currency}}`
+
 **GET /accounts/:accountId**
 Get specific account (requires authentication)
 - Response: Single account object
@@ -281,6 +306,15 @@ Update transaction status (requires authentication)
 - Request: `{status: "COMPLETED|FAILED|REVERSED"}`
 - Response: Updated transaction object
 
+### Webhook Endpoints
+
+**POST /webhooks/clerk** (also mounted at `/api/webhooks/clerk`)
+Clerk (Svix-signed) webhook; no `x-clerk-id` header, verified by signature instead
+- Headers: `svix-id`, `svix-timestamp`, `svix-signature`
+- Body: raw Clerk event payload (handled with `express.raw`, before `express.json`)
+- On `user.deleted`: cascade-deletes the user, their accounts, transactions, and ledger entries
+- Other events: acknowledged with `200 ignored`
+
 ## Key Features
 
 ### Immutable Ledger
@@ -318,6 +352,13 @@ The backend is configured with Vercel serverless functions:
 - `api/index.js` serves as the entry point
 - `server.js` exports the Express app
 - CORS configured for deployed frontend URL
+
+### Clerk Webhook Setup
+To enable automatic cleanup when a user is deleted in Clerk:
+1. Clerk Dashboard > **Webhooks** > **Add Endpoint**, URL: `https://<your-backend>/api/webhooks/clerk`
+2. Subscribe to the **`user.deleted`** event
+3. Copy the endpoint's **Signing Secret** (`whsec_...`) into `CLERK_WEBHOOK_SIGNING_SECRET` (local `.env` and Vercel env vars)
+4. Redeploy the backend, then use Clerk's "Send test" to confirm a `200`
 
 ### Frontend Deployment (Vercel)
 The frontend is configured with Vite and Vercel:
