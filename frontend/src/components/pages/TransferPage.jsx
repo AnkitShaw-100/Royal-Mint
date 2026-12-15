@@ -4,7 +4,6 @@ import { api, formatCurrency } from "@/lib/api";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/AppShell";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
-import { FiArrowRight, FiArrowDown } from "react-icons/fi";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 
 export function TransferPage() {
@@ -130,80 +129,93 @@ function Transfer() {
         onSubmit={submit}
         className="grid gap-6 rounded-3xl border border-border bg-surface/60 p-6 md:p-8"
       >
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] md:items-center">
-          <Field label="Sender account">
+        {/* From / To: two aligned fields */}
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+          <Field label="From account">
             <CustomSelect
               value={from}
               onValueChange={setFrom}
               disabled={senderAccounts.length === 0}
               placeholder="Select sender account"
-              aria-label="Sender account"
+              aria-label="From account"
               options={senderAccounts.map((a) => ({
                 value: a._id,
-                label: `${a.currency} • ${formatCurrency(balances[a._id] ?? 0, a.currency)}`,
-                hint: `ID ${a._id.slice(-8)}`,
+                label: formatCurrency(balances[a._id] ?? 0, a.currency),
+                hint: `Account ····${a._id.slice(-4)}`,
               }))}
             />
-            {fromAcc && (
-              <p className="mt-2 break-all text-xs text-muted-foreground">
-                Selected sender ID: {fromAcc._id}
-              </p>
-            )}
           </Field>
-          <FiArrowDown
-            className="mx-auto h-5 w-5 self-center text-muted-foreground md:hidden"
-            aria-hidden="true"
-          />
-          <FiArrowRight
-            className="mx-auto hidden h-5 w-5 self-center text-muted-foreground md:block"
-            aria-hidden="true"
-          />
-          <Field label="Receiver account ID">
+          <Field label="To account">
             <input
               type="text"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              placeholder="Enter receiver account ID"
-              className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm focus:border-neon focus:outline-none"
+              placeholder="Paste receiver account ID"
+              className="h-12 w-full rounded-2xl border border-border bg-background px-4 text-sm focus:border-neon focus:outline-none"
             />
-            {sendToDemoRecipient && (
-              <button
-                type="button"
-                onClick={sendToDemoRecipient}
-                className={`mt-2 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                  to === demoRecipient.accountId
-                    ? "border-neon bg-neon/10 text-neon"
-                    : "border-border text-muted-foreground hover:border-neon hover:text-neon"
-                }`}
-              >
-                {to === demoRecipient.accountId ? (
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                ) : (
-                  <Send className="h-3.5 w-3.5" />
-                )}
-                Send to {demoRecipient.name}
-              </button>
-            )}
           </Field>
         </div>
+
+        {/* Quick send to the demo recipient */}
+        {sendToDemoRecipient && (
+          <button
+            type="button"
+            onClick={sendToDemoRecipient}
+            aria-pressed={to === demoRecipient.accountId}
+            className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition ${
+              to === demoRecipient.accountId
+                ? "border-neon bg-neon/10"
+                : "border-dashed border-neon/50 bg-neon/5 hover:border-neon hover:bg-neon/10"
+            }`}
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neon/15 text-neon">
+              {to === demoRecipient.accountId ? (
+                <CheckCircle2 className="h-5 w-5" />
+              ) : (
+                <Send className="h-5 w-5" />
+              )}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-foreground">
+                {to === demoRecipient.accountId
+                  ? `Receiver set to ${demoRecipient.name}`
+                  : `Send to ${demoRecipient.name}`}
+              </span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">
+                {to === demoRecipient.accountId
+                  ? "Now enter an amount below, then press Send transfer."
+                  : "No one to pay yet? Tap to fill in our demo account and try a real transfer."}
+              </span>
+            </span>
+          </button>
+        )}
+
+        {/* Amount: the focal input */}
         <Field label="Amount">
           <div className="relative">
             <input
-              type="number"
-              step="0.01"
-              min="0"
+              type="text"
+              inputMode="decimal"
               placeholder="0.00"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded-2xl border border-border bg-background px-4 py-5 pr-16 font-display text-2xl font-bold focus:border-neon focus:outline-none sm:text-3xl"
+              onChange={(e) =>
+                setAmount(
+                  e.target.value
+                    .replace(/[^\d.]/g, "") // digits and dots only
+                    .replace(/(\..*)\./g, "$1") // keep a single dot
+                    .replace(/^(\d*\.\d{2}).+$/, "$1"), // max 2 decimals
+                )
+              }
+              className="w-full rounded-2xl border border-border bg-background px-5 py-6 pr-16 font-display text-3xl font-bold focus:border-neon focus:outline-none sm:text-4xl"
             />
             {fromAcc && (
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+              <span className="absolute right-5 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground">
                 {fromAcc.currency}
               </span>
             )}
           </div>
         </Field>
+
         {error && (
           <div className="flex items-center gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
             <AlertCircle className="h-4 w-4 shrink-0" />
@@ -216,10 +228,11 @@ function Transfer() {
             {success}
           </div>
         )}
+
         <button
           type="submit"
           disabled={submitting || senderAccounts.length === 0 || !fromAcc}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-neon px-6 py-4 text-sm font-semibold text-neon-foreground transition hover:opacity-90 disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-neon px-6 py-4 text-sm font-semibold text-neon-foreground transition hover:opacity-90 disabled:opacity-50"
         >
           <Send className="h-4 w-4" />
           {submitting ? "Sending…" : "Send transfer"}

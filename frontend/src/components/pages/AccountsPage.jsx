@@ -3,10 +3,16 @@ import { useEffect, useState } from "react";
 import { api, formatCurrency } from "@/lib/api";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/AppShell";
-import { Plus, MoreVertical, Lock, Unlock, Trash2 } from "lucide-react";
-import { CustomSelect } from "@/components/ui/CustomSelect";
-
-const CURRENCIES = ["INR", "USD", "EUR", "GBP", "JPY"];
+import {
+  Plus,
+  MoreVertical,
+  Lock,
+  Unlock,
+  Trash2,
+  Wallet,
+  Copy,
+  Check,
+} from "lucide-react";
 
 export function AccountsPage() {
   return (
@@ -25,7 +31,6 @@ function Accounts() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [currency, setCurrency] = useState("INR");
   const load = async () => {
     if (!user) return;
     setLoading(true);
@@ -53,7 +58,7 @@ function Accounts() {
     if (!user) return;
     setBusy(true);
     try {
-      await api.accounts.create(user.id, { currency });
+      await api.accounts.create(user.id);
       await load();
     } catch (e) {
       setError(e.message);
@@ -88,27 +93,17 @@ function Accounts() {
             Accounts
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage your accounts and currencies.
+            Manage your Royal Mint accounts.
           </p>
         </div>
-        <div className="flex w-full items-center gap-2 sm:w-auto">
-          <div className="w-28 shrink-0">
-            <CustomSelect
-              value={currency}
-              onValueChange={setCurrency}
-              aria-label="Account currency"
-              options={CURRENCIES.map((c) => ({ value: c, label: c }))}
-            />
-          </div>
-          <button
-            onClick={create}
-            disabled={busy}
-            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-2xl bg-neon px-5 text-sm font-semibold text-neon-foreground transition hover:opacity-90 disabled:opacity-50 sm:flex-none"
-          >
-            <Plus className="h-4 w-4" />
-            New
-          </button>
-        </div>
+        <button
+          onClick={create}
+          disabled={busy}
+          className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-2xl bg-neon px-5 text-sm font-semibold text-neon-foreground transition hover:opacity-90 disabled:opacity-50 sm:w-auto"
+        >
+          <Plus className="h-4 w-4" />
+          New account
+        </button>
       </div>
       {error && (
         <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
@@ -167,41 +162,69 @@ function AccountCard({ account, balance, onFreeze, onActivate, onClose }) {
     window.setTimeout(() => setCopied(false), 1500);
   };
 
+  const statusTone =
+    account.status === "ACTIVE"
+      ? { chip: "bg-neon/15 text-neon", dot: "bg-neon" }
+      : account.status === "FROZEN"
+        ? { chip: "bg-blue-500/20 text-blue-300", dot: "bg-blue-300" }
+        : {
+            chip: "bg-muted text-muted-foreground",
+            dot: "bg-muted-foreground",
+          };
+
   return (
-    <div className="relative rounded-2xl border border-border bg-surface/60 p-6 transition hover:border-neon/40">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Account · {account.currency}
-          </p>
-          <div className="mt-3 flex items-center gap-2">
-            <p className="font-mono text-xs text-foreground/80">
-              acc_{accountId.slice(-10)}
+    <div className="group relative overflow-hidden rounded-3xl border border-border bg-surface/50 p-6 transition-colors hover:border-neon/40">
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neon/10 text-neon ring-1 ring-inset ring-neon/20">
+            <Wallet className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Account
             </p>
-            <button
-              type="button"
-              onClick={copyAccountId}
-              className="rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold text-muted-foreground transition hover:border-neon/40 hover:text-foreground"
-            >
-              {copied ? "Copied" : "Copy ID"}
-            </button>
+            <div className="mt-1 inline-flex max-w-full items-center gap-1 rounded-lg bg-neon/10 px-2 py-1 ring-1 ring-inset ring-neon/20">
+              <span className="truncate font-mono text-xs font-semibold text-neon">
+                acc_{accountId.slice(-10)}
+              </span>
+              <button
+                type="button"
+                onClick={copyAccountId}
+                aria-label={copied ? "Copied" : "Copy account ID"}
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-neon/70 transition hover:bg-neon/20 hover:text-neon"
+              >
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-neon" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
         <button
           onClick={() => setOpen(!open)}
           aria-label="Account options"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-background hover:text-foreground"
         >
           <MoreVertical className="h-4 w-4" />
         </button>
       </div>
-      <p className="mt-6 break-words font-display text-2xl font-bold text-neon sm:text-3xl">
-        {formatCurrency(balance, account.currency)}
-      </p>
-      <div className="mt-4 flex items-center justify-between">
+
+      <div className="relative mt-6">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Available balance
+        </p>
+        <p className="mt-1 break-words font-display text-3xl font-bold tabular-nums text-neon sm:text-4xl">
+          {formatCurrency(balance, account.currency)}
+        </p>
+      </div>
+
+      <div className="relative mt-5 flex items-center justify-between border-t border-border pt-4">
         <span
-          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${account.status === "ACTIVE" ? "bg-neon/20 text-neon" : account.status === "FROZEN" ? "bg-blue-500/20 text-blue-300" : "bg-muted text-muted-foreground"}`}
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusTone.chip}`}
         >
+          <span className={`h-1.5 w-1.5 rounded-full ${statusTone.dot}`} />
           {account.status}
         </span>
         <span className="text-[10px] text-muted-foreground">

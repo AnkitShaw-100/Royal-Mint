@@ -7,6 +7,7 @@ import connectDB from "./src/config/db.js";
 import userRouter from "./src/routes/user.routes.js";
 import accountRouter from "./src/routes/account.routes.js";
 import transactionRouter from "./src/routes/transaction.routes.js";
+import webhookRouter from "./src/routes/webhook.routes.js";
 
 dotenv.config();
 
@@ -59,6 +60,12 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization", "x-clerk-id"],
   }),
 );
+
+// Webhooks must be mounted BEFORE express.json so the raw body is preserved
+// for Svix signature verification. Clerk calls these server-to-server.
+app.use("/api/webhooks", webhookRouter);
+app.use("/webhooks", webhookRouter);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());

@@ -58,15 +58,17 @@ export function Features() {
           return (
             <div
               key={f.title}
-              className="group bg-background p-6 transition hover:bg-surface/60"
+              className="group bg-background p-7 transition-colors duration-200 hover:bg-neon/5 sm:p-8"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface text-neon">
-                <Icon className="h-4 w-4" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface ring-1 ring-inset ring-border">
+                <Icon className="h-5 w-5 text-neon" strokeWidth={1.75} />
               </div>
-              <h3 className="mt-5 font-display text-base font-semibold">
+              <h3 className="mt-6 font-display text-base font-semibold tracking-tight text-foreground">
                 {f.title}
               </h3>
-              <p className="mt-2 text-sm text-muted-foreground">{f.text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {f.text}
+              </p>
             </div>
           );
         })}

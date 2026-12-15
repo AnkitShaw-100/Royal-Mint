@@ -4,9 +4,29 @@ import { api, formatCurrency } from "@/lib/api";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/AppShell";
 import { Search } from "lucide-react";
-import { FiArrowDownLeft, FiArrowUpRight } from "react-icons/fi";
+import {
+  FiArrowDownLeft,
+  FiArrowUpRight,
+  FiChevronLeft,
+  FiChevronRight,
+} from "react-icons/fi";
 
-const ITEMS_PER_PAGE = 7;
+const ITEMS_PER_PAGE = 6;
+
+// Build a compact page list with ellipses, e.g. [1, 2, 3, 4, 5, "…", 10].
+function getPageItems(current, total) {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const items = [1];
+  const left = Math.max(2, current - 1);
+  const right = Math.min(total - 1, current + 1);
+  if (left > 2) items.push("left-ellipsis");
+  for (let p = left; p <= right; p += 1) items.push(p);
+  if (right < total - 1) items.push("right-ellipsis");
+  items.push(total);
+  return items;
+}
 
 export function HistoryPage() {
   return (
@@ -138,7 +158,7 @@ function History() {
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background">
                       <Icon
-                        className={`h-4 w-4 ${isOut ? "text-foreground" : "text-neon"}`}
+                        className={`h-4 w-4 ${isOut ? "text-red-400" : "text-neon"}`}
                       />
                     </div>
                     <div className="min-w-0">
@@ -151,7 +171,7 @@ function History() {
                     </div>
                   </div>
                   <p
-                    className={`shrink-0 whitespace-nowrap font-mono text-sm font-semibold ${isOut ? "text-foreground" : "text-neon"}`}
+                    className={`shrink-0 whitespace-nowrap font-mono text-sm font-semibold ${isOut ? "text-red-400" : "text-neon"}`}
                   >
                     {isOut ? "−" : "+"}
                     {formatCurrency(t.amount)}
@@ -167,32 +187,50 @@ function History() {
           </div>
 
           {filtered.length > ITEMS_PER_PAGE && (
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface/40 px-4 py-3 sm:flex-row sm:justify-between">
-              <p className="text-xs text-muted-foreground">
-                Showing {pageStart + 1} to{" "}
-                {Math.min(pageStart + ITEMS_PER_PAGE, filtered.length)} of{" "}
-                {filtered.length}
-              </p>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={safePage === 1}
-                  className="min-h-9 rounded-full border border-border px-4 py-1.5 text-xs font-semibold transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Prev
-                </button>
-                <span className="text-xs font-semibold text-muted-foreground">
-                  Page {safePage} / {totalPages}
-                </span>
-                <button
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={safePage === totalPages}
-                  className="min-h-9 rounded-full border border-border px-4 py-1.5 text-xs font-semibold transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
+            <nav
+              aria-label="Transaction pages"
+              className="flex items-center justify-end gap-1 pt-2"
+            >
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={safePage === 1}
+                aria-label="Previous page"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <FiChevronLeft className="h-4 w-4" />
+              </button>
+              {getPageItems(safePage, totalPages).map((item, i) =>
+                typeof item === "number" ? (
+                  <button
+                    key={i}
+                    onClick={() => setPage(item)}
+                    aria-current={item === safePage ? "page" : undefined}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition-colors ${
+                      item === safePage
+                        ? "bg-neon text-neon-foreground"
+                        : "text-muted-foreground hover:bg-surface hover:text-foreground"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ) : (
+                  <span
+                    key={i}
+                    className="flex h-9 w-6 items-center justify-center text-sm text-muted-foreground"
+                  >
+                    …
+                  </span>
+                ),
+              )}
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safePage === totalPages}
+                aria-label="Next page"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <FiChevronRight className="h-4 w-4" />
+              </button>
+            </nav>
           )}
         </div>
       )}
